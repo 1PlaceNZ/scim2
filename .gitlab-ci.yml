@@ -27,6 +27,7 @@ build:
     paths:
       - scim2-sdk-client/target/scim2-sdk-client-*.jar
       - scim2-sdk-common/target/scim2-sdk-common-*.jar
+      - scim2-sdk-server/target/scim2-sdk-server-*.jar
     expire_in: 1 hour
 
 deploy_to_registry:
@@ -46,4 +47,12 @@ deploy_to_registry:
         --header "JOB-TOKEN: $CI_JOB_TOKEN" \
         --upload-file scim2-sdk-common/target/scim2-sdk-common-${PACKAGE_VERSION}.jar \
         "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}-common/${PACKAGE_VERSION}/scim2-sdk-common-${PACKAGE_VERSION}.jar"
+
+    - |
+      curl --fail-with-body \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --upload-file scim2-sdk-server/target/scim2-sdk-server-${PACKAGE_VERSION}.jar \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}-server/${PACKAGE_VERSION}/scim2-sdk-server-${PACKAGE_VERSION}.jar"
+
+
     - echo "Uploaded JARs to GitLab Package Registry under ${PACKAGE_NAME}/${PACKAGE_VERSION}"
