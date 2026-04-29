@@ -8,7 +8,6 @@ workflow:
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  PACKAGE_NAME: "scim2-sdk"
 
 cache:
   paths:
@@ -18,41 +17,16 @@ build:
   stage: build
   image: maven:3.9-eclipse-temurin-11
   script:
-    - PACKAGE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-    - echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> build.env
-    - mvn clean install
+    - mvn clean verify
   artifacts:
-    reports:
-      dotenv: build.env
     paths:
-      - scim2-sdk-client/target/scim2-sdk-client-*.jar
-      - scim2-sdk-common/target/scim2-sdk-common-*.jar
-      - scim2-sdk-server/target/scim2-sdk-server-*.jar
+      - "*/target/*.jar"
     expire_in: 1 hour
 
 deploy_to_registry:
   stage: deploy
-  image:
-    name: curlimages/curl:latest
+  image: maven:3.9-eclipse-temurin-11
   dependencies:
     - build
   script:
-    - |
-      curl --fail-with-body \
-        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        --upload-file scim2-sdk-client/target/scim2-sdk-client-${PACKAGE_VERSION}.jar \
-        "${CI_API_V4_URL}/projects/62920781/packages/generic/${PACKAGE_NAME}-client/${PACKAGE_VERSION}/scim2-sdk-client-${PACKAGE_VERSION}.jar"
-    - |
-      curl --fail-with-body \
-        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        --upload-file scim2-sdk-common/target/scim2-sdk-common-${PACKAGE_VERSION}.jar \
-        "${CI_API_V4_URL}/projects/62920781/packages/generic/${PACKAGE_NAME}-common/${PACKAGE_VERSION}/scim2-sdk-common-${PACKAGE_VERSION}.jar"
-
-    - |
-      curl --fail-with-body \
-        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        --upload-file scim2-sdk-server/target/scim2-sdk-server-${PACKAGE_VERSION}.jar \
-        "${CI_API_V4_URL}/projects/62920781/packages/generic/${PACKAGE_NAME}-server/${PACKAGE_VERSION}/scim2-sdk-server-${PACKAGE_VERSION}.jar"
-
-
-    - echo "Uploaded JARs to GitLab Package Registry under ${PACKAGE_NAME}/${PACKAGE_VERSION}"
+    - mvn deploy -s ci_settings.xml -DskipTests
