@@ -76,6 +76,17 @@
     <maven.surefire.version>3.1.2</maven.surefire.version>
   </properties>
 
+  <distributionManagement>
+    <repository>
+      <id>gitlab</id>
+      <url>https://gitlab.com/api/v4/projects/62920781/packages/maven</url>
+    </repository>
+    <snapshotRepository>
+      <id>gitlab</id>
+      <url>https://gitlab.com/api/v4/projects/62920781/packages/maven</url>
+    </snapshotRepository>
+  </distributionManagement>
+
   <profiles>
     <profile>
       <id>UnboundID</id>
